@@ -3,8 +3,8 @@
     "capability": "code",
     "source": "TanStack Start React 19 Three.js game",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Import Classic and Backrooms games with original rules and tests"
+    "status": "verified",
+    "next_action": "Both original routes active; original rules retained; 130 tests passed and latest build OK"
   },
   {
     "capability": "schema",
@@ -17,8 +17,8 @@
     "capability": "records",
     "source": "Device-only leaderboard and preferences; no database records",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Keep device-local behavior; prior origin storage does not transfer"
+    "status": "implemented",
+    "next_action": "Original device-only score and preference storage retained; existing scores are not in archive and do not transfer automatically between site addresses"
   },
   {
     "capability": "auth identities",
@@ -38,15 +38,15 @@
     "capability": "uploaded file bytes",
     "source": "Bundled PNGs and models plus existing CDN pointers",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Upload bundled imagery and verify model URLs"
+    "status": "verified",
+    "next_action": "Both bundled hero pictures and all 11 referenced model pointers transferred; stale unreferenced pointers were unavailable and excluded"
   },
   {
     "capability": "external providers",
     "source": "Realtime multiplayer",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Enable Lovable Cloud"
+    "status": "implemented",
+    "next_action": "Realtime connected to Lovable Cloud; two-player browser verification underway"
   },
   {
     "capability": "public endpoints",
