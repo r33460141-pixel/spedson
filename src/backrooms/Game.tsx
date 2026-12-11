@@ -65,6 +65,7 @@ export function BackroomsGame() {
     if (document.pointerLockElement) document.exitPointerLock();
   };
   const requestLock = () => {
+    if (!matchMedia("(pointer: fine)").matches) return;
     const canvas = root.current?.querySelector("canvas");
     if (!canvas || document.pointerLockElement === canvas) return;
     try { const result = canvas.requestPointerLock(); if (result) void result.catch(() => setMessage("Click the scene to capture the mouse")); } catch { setMessage("Click the scene to capture the mouse"); }
