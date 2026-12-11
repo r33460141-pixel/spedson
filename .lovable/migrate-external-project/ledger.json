@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "TanStack Start React 19 Three.js game",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Import Classic and Backrooms games with original rules and tests"
+  },
+  {
+    "capability": "schema",
+    "source": "Empty drizzle schema; no table reads/writes",
+    "outcome": "not applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "records",
+    "source": "Device-only leaderboard and preferences; no database records",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Keep device-local behavior; prior origin storage does not transfer"
+  },
+  {
+    "capability": "auth identities",
+    "source": "No sign-in UI or account use detected",
+    "outcome": "not applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "authorization",
+    "source": "Public room-code ephemeral multiplayer",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Connect realtime rooms to new Lovable Cloud"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Bundled PNGs and models plus existing CDN pointers",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Upload bundled imagery and verify model URLs"
+  },
+  {
+    "capability": "external providers",
+    "source": "Realtime multiplayer",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Enable Lovable Cloud"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "None detected",
+    "outcome": "not applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "callbacks",
+    "source": "None detected",
+    "outcome": "not applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "webhooks",
+    "source": "None detected",
+    "outcome": "not applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "schedules",
+    "source": "None detected",
+    "outcome": "not applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "secrets",
+    "source": "No user-owned provider secrets detected",
+    "outcome": "not applicable",
+    "status": "verified",
+    "next_action": "Cloud generates required configuration"
+  },
+  {
+    "capability": "cutover",
+    "source": "Not yet published; prior device-local data is origin-scoped",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "Publish after verification; historical device scores cannot automatically carry over"
+  },
+  {
+    "capability": "verification",
+    "source": "Original automated game tests and browser flows",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Run tests, Classic gameplay, Backrooms gameplay and two-player room"
+  }
+]

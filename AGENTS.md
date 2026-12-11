@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the imported game rules and simulations in their dedicated game modules so both modes retain their tested behavior.
+- Keep room-code multiplayer ephemeral through Lovable Cloud realtime; the source has no account or durable multiplayer data model.
+- Keep device-only scores and key preferences local as in the source; do not silently change them to a shared leaderboard.
+- Transfer imported binary media through Lovable Assets and never reuse another project’s scoped pointer.
