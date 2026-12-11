@@ -34,3 +34,5 @@ use the editor.
 - Keep room-code multiplayer ephemeral through Lovable Cloud realtime; the source has no account or durable multiplayer data model.
 - Keep device-only scores and key preferences local as in the source; do not silently change them to a shared leaderboard.
 - Transfer imported binary media through Lovable Assets and never reuse another project’s scoped pointer.
+
+- Resolve Backrooms completion screens through the shared rules helper so vent escapes finish without automatic level advancement in solo and room play.

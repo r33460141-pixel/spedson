@@ -62,34 +62,8 @@ describe("Backrooms hiding, loot and hunt rules", () => {
         expect(s.monster.active).toBe(true);
         expect(has(s, "spawn")).toBe(true);
     });
-    it("hides you in a locker and lets you step back out", () => {
-        const s = createSession(0);
-        const l = requireValue(s.lockers[1]);
-        s.body.x = l.x;
-        s.body.z = l.z;
-        expect(interact(s)).toBe("Hidden in the locker. It cannot find you here");
-        expect(s.hide).toBe("locker:1");
-        expect(interact(s)).toBe("You step out of the locker");
-        expect(s.hide).toBeNull();
-    });
-    it("never finds a player inside a locker, even with the character on top of them", () => {
-        const s = createSession(0);
-        const l = requireValue(s.lockers[0]);
-        s.me.hide = "locker:0";
-        s.me.x = l.x;
-        s.me.z = l.z;
-        s.monster.active = true;
-        s.monster.state = "hunt";
-        s.monster.memory = 200;
-        s.monster.x = l.x;
-        s.monster.z = l.z;
-        s.monster.tx = l.x + 0.5;
-        s.monster.tz = l.z + 0.5;
-        for (let i = 0; i < 60; i++)
-            stepWorld(s, [s.me], 0.05);
-        expect(s.me.alive).toBe(true);
-        expect(s.kills).toEqual([]);
-        expect(has(s, "kill")).toBe(false);
+    it("removes lockers from every level", () => {
+        for (let index = 0; index < 8; index++) expect(createSession(index).lockers).toEqual([]);
     });
     it("gives a desk a 75% chance to be missed and grabs the rest after a slow look down", () => {
         expect(DESK_SURVIVAL).toBe(0.75);
@@ -177,7 +151,7 @@ describe("Backrooms hiding, loot and hunt rules", () => {
         expect(s.inv.loaded).toBe(3);
         expect(s.monster.active).toBe(true);
         expect(s.kills).toEqual([]);
-        s.hide = "locker:0";
+        s.hide = "desk:0";
         expect(shoot(s, -Math.PI / 2, 0)).toEqual({ fired: false, hit: false });
     });
     it("lets the last level be a pure run with the character already hunting", () => {

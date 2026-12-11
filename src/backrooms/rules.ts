@@ -1,6 +1,6 @@
 import { rng, SIZE, WALL_H } from "@/game/maze";
 import { Voxels, stepBody, PLAYER_H, PLAYER_R, type Body } from "@/game/sim";
-import { DESK_TOP, DRAWER_X, DRAWER_Y, TABLE_PARTS, LOCKER_PARTS, drawerParts, overlapsFurniture, voxelCollision } from "./furniture";
+import { DESK_TOP, DRAWER_X, DRAWER_Y, TABLE_PARTS, drawerParts, overlapsFurniture, voxelCollision } from "./furniture";
 import { MAP_TRANSFORM } from "./map-data";
 import { configureUploadedMap, MAP_START, MAP_KEY_SPOTS, MAP_LADDER, MAP_EXIT, VENT_FLOOR } from "./uploaded-map";
 
@@ -8,7 +8,7 @@ export const LEVEL_IDS = ["0", "1", "2", "3", "4.2", "37", "94", "!"] as const;
 export type LevelId = typeof LEVEL_IDS[number];
 export const PHASE_SECONDS = 60;
 export const LEVELS = [
-  { id: "0", name: "The Lobby", task: "Find 3 keys and 3 ladder rungs. Repair the ladder and walk through the vent to Level 1.", item: "Key", required: 3, theme: "office", entity: "Entity 3" },
+  { id: "0", name: "The Lobby", task: "Find 3 keys and 3 ladder rungs. Repair the ladder and escape through the vent.", item: "Key", required: 3, theme: "office", entity: "Entity 3" },
   { id: "1", name: "Habitable Zone", task: "Restore power with 3 fuses, then open the service door.", item: "Fuse", required: 3, theme: "garage", entity: "Captain Clark-inspired" },
   { id: "2", name: "Pipe Dreams", task: "Close 3 steam valves, then reach the maintenance door.", item: "Valve", required: 3, theme: "pipes", entity: "Bacteria-inspired" },
   { id: "3", name: "Electrical Station", task: "Reset 4 breakers and find the emergency exit.", item: "Breaker", required: 4, theme: "electrical", entity: "Bacteria-inspired" },
@@ -110,7 +110,7 @@ export function createSession(index = 0, seed = 1): Session {
     monster: { x: mx, z: mz, yaw: 0, active: run, state: run ? "hunt" : "wander", timer: 0, tx: mx, tz: mz, memory: 0, victim: null, disguise: null, passed: [], chatAt: 0, cycle: -1, clarkHits: 0, crouched: false },
     host: true, me: { id: "local", name: "You", x: body.x, y: 0, z: body.z, yaw: Math.PI, alive: true, hide: null, moving: false, sprint: false, crouch: false },
     others: [], kills: [], hide: null,
-    lockers: spots(([[4, 8], [31, 19], [5, 28], [20, 3], [30, 34]] as const)), desks: spots(([[13, 6], [31, 25], [21, 12], [8, 33]] as const)),
+    lockers: [], desks: spots(([[13, 6], [31, 25], [21, 12], [8, 33]] as const)),
     opened: [],
     inv: { gun: false, ammo: 0, loaded: 0, reloadLeft: 0 }, noises: [], events: [], rand: rng(seed * 31 + index + 7), goal: null,
     dropTimes: {}, scareAt: 10 + r() * 8 };
@@ -122,7 +122,6 @@ export function createSession(index = 0, seed = 1): Session {
     session.props = keySpots.map((p, i) => ({ ...p, id: `item-${i}`, kind: "objective", y: .8 }));
     session.props.push(...[{ x: 28, z: 190 }, { x: 48, z: 140 }, { x: 28, z: 100 }].map((p, i) => ({ ...p, id: `rung-${i}`, kind: "rung" as const, y: .6 })),
       { ...MAP_LADDER, id: "ladder", kind: "ladder", y: 0 }, { ...MAP_EXIT, id: "exit", kind: "exit", y: 3.1 });
-    session.lockers = [{ x: 23, z: 170 }, { x: 43, z: 160 }, { x: 33, z: 100 }];
     session.desks = [{ x: 28, z: 200 }, { x: 48, z: 150 }, { x: 68, z: 100 }];
     session.desks.push(... [{ x: 50.5, z: 225 }, { x: 28, z: 180 }, { x: 58, z: 160 }, { x: 48, z: 130 }, { x: 68, z: 110 }, { x: 28, z: 90 }]);
     Object.assign(session.monster, { x: 28, z: 100 });
@@ -141,12 +140,14 @@ export function createSession(index = 0, seed = 1): Session {
   v.collisionAt = (x, y, z) => {
     if (baseCollision ? baseCollision(x, y, z) : voxelCollision(v, x, y, z)) return true;
     const height = session.me.crouch ? .95 : PLAYER_H;
-    if (session.lockers.some(d => LOCKER_PARTS.some(part => overlapsFurniture(x, y, z, d.x, d.z, part, height)))) return true;
     if (session.desks.some((d, i) => [...TABLE_PARTS, ...drawerParts(session.opened.includes(`drawer-${i}`))].some(part => overlapsFurniture(x, y, z, d.x, d.z, part, height)))) return true;
     if (level.theme === "hills" && ([[5, 12], [25, 15], [8, 29]] as const).some(([ox, oz]) => overlapsFurniture(x, y, z, ox, oz, { at: [0, 1.5, 0], size: [4, 3, 4], material: "wood" }, height))) return true;
     return false;
   };
   return session;
+}
+export function completionScreen(s: Pick<Session, "index" | "dead">): "dead" | "finished" | "escaped" {
+  return s.dead ? "dead" : s.index === 0 || s.index === 7 ? "finished" : "escaped";
 }
 export function phaseAt(seconds: number) { return Math.min(5, Math.floor(Math.max(0, seconds) / PHASE_SECONDS)); }
 // The HUD labels the quiet minute phase 0; displayed phase 3 starts at 180 seconds.
@@ -177,29 +178,16 @@ export function dropPose(s: Session, p: Prop) {
 export function nearby(s: Session) {
   return s.props.filter((p) => visibleProp(s, p)).find((p) => Math.hypot(p.x - s.body.x, p.z - s.body.z) < 2 && Math.abs(p.y - s.body.y) < 2);
 }
-const near = (list: Spot[], b: { x: number; z: number }, range: number) => list.findIndex((p) => Math.hypot(p.x - b.x, p.z - b.z) < range);
-export function nearThing(s: Session): { kind: "locker" | "drawer"; i: number } | null {
-  const l = near(s.lockers, s.body, 1.6); if (l >= 0) return { kind: "locker", i: l };
+export function nearThing(s: Session): { kind: "drawer"; i: number } | null {
   const b = s.desks.findIndex(d => Math.hypot(d.x + DRAWER_X - s.body.x, d.z + .5 - s.body.z) < 1.6);
   return b >= 0 ? { kind: "drawer", i: b } : null;
 }
 export function interact(s: Session): string {
   if (s.dead) return "";
-  if (s.hide?.startsWith("locker")) {
-    const l = s.lockers[Number(s.hide.split(":")[1])];
-    if (!l) { s.hide = null; return ""; }
-    s.hide = null; s.body.x = l.x; s.body.z = l.z + 0.95; s.body.vx = s.body.vz = 0;
-    return "You step out of the locker";
-  }
   const p = nearby(s);
   if (!p) {
     const t = nearThing(s);
     if (!t) return "";
-    if (t.kind === "locker") {
-      const l = s.lockers[t.i]; if (!l) return "";
-      s.hide = `locker:${t.i}`; s.body.x = l.x; s.body.z = l.z; s.body.y = 0; s.body.vx = s.body.vz = s.body.vy = 0;
-      return "Hidden in the locker. It cannot find you here";
-    }
     const id = `drawer-${t.i}`;
     if (s.opened.includes(id)) return "This drawer is open";
     s.opened.push(id);
@@ -224,7 +212,7 @@ export function interact(s: Session): string {
   }
   if (!canLeave(s)) return getLevel(s.index).task;
   s.complete = true;
-  return s.index === 0 ? "Reality slips. Entering Level 1…" : "Level escaped";
+  return s.index === 0 ? "You escaped through the vent" : "Level escaped";
 }
 const forward = (yaw: number, pitch = 0): [number, number, number] => [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
 export function sees(v: Voxels, ax: number, az: number, bx: number, bz: number) {
@@ -309,7 +297,7 @@ function kill(s: Session, p: Player, players: Player[]) {
   if (players.length > 1) { m.disguise = p.name; m.chatAt = s.elapsed + 8; }
   m.state = "stun"; m.timer = 3; m.victim = null;
 }
-// The character: only the host runs this. Lockers are always safe; a desk is a 75% roll.
+// The character: only the host runs this. A desk is a 75% roll.
 export function stepWorld(s: Session, players: Player[], h: number) {
   const m = s.monster, run = s.index === 7, phase = phaseAt(s.elapsed), light = lightState(s.elapsed);
   for (const p of players) if (s.kills.includes(p.id)) p.alive = false;
@@ -355,7 +343,7 @@ export function stepWorld(s: Session, players: Player[], h: number) {
   const boost = phase >= 3 ? 1.4 : 1;
   let best: Player | null = null, bd = Infinity;
   for (const p of alive) {
-    if (p.hide?.startsWith("locker") || m.passed.includes(p.id)) continue;
+    if (m.passed.includes(p.id)) continue;
     const d = dist(p), desk = !!p.hide;
     const hear = p.moving && !p.crouch ? (p.sprint ? 16 : 9) * boost : 0, smell = phase >= 2 ? 11 * boost : 0;
     const seen = phase >= 4 && !desk && d < 26 && sees(s.vox, m.x, m.z, p.x, p.z);
@@ -401,11 +389,10 @@ export function movement(c: Controls) {
   return { x: -Math.sin(c.yaw) * c.forward + Math.cos(c.yaw) * c.strafe, z: -Math.cos(c.yaw) * c.forward - Math.sin(c.yaw) * c.strafe };
 }
 function stepSelf(s: Session, c: Controls, h: number) {
-  const m = s.hide?.startsWith("locker") ? { x: 0, z: 0 } : movement(c);
+  const m = movement(c);
   s.me.crouch = c.crouch;
   // The vent shares ordinary movement, with exact raised-floor collision.
-  if (s.hide?.startsWith("locker")) { /* standing still inside */ }
-  else stepBody(s.vox, s.body, m.x * (c.crouch ? .45 : 1), m.z * (c.crouch ? .45 : 1), c.jump, h, c.sprint);
+  stepBody(s.vox, s.body, m.x * (c.crouch ? .45 : 1), m.z * (c.crouch ? .45 : 1), c.jump, h, c.sprint);
   if (s.body.y < -3) { Object.assign(s.body, s.index === 0 ? MAP_START : { x: 7, z: 11 }); s.body.y = 0; s.body.vy = 0; }
   if (s.index === 0 && s.climbed && Math.abs(s.body.x - MAP_EXIT.x) < .9 && s.body.z >= MAP_EXIT.z - .35 && canLeave(s)) s.complete = true;
   if (s.index > 0 && canLeave(s)) {
@@ -413,7 +400,7 @@ function stepSelf(s: Session, c: Controls, h: number) {
     if (exit && Math.hypot(exit.x - s.body.x, exit.z - s.body.z) < 1.1) s.complete = true;
   }
   if (s.index === 7 && s.body.z >= 35.5) s.complete = true;
-  if (!s.hide?.startsWith("locker")) {
+  {
     const d = c.crouch && s.body.y < .5 ? s.desks.findIndex((k) => Math.abs(k.x - s.body.x) < 1.15 && Math.abs(k.z - s.body.z) < .65) : -1;
     s.hide = d >= 0 ? `desk:${d}` : null;
   }
@@ -435,6 +422,7 @@ export function stepSession(s: Session, c: Controls, dt: number) {
   if (s.complete || s.failed) return;
   const h = Math.min(dt, 0.05); s.elapsed += h; if (!s.dead) stepReload(s, h);
   if (!s.dead) { freeFromDrawers(s); stepSelf(s, c, h); }
+  if (s.complete) return;
   s.me.alive = !s.dead;
   if (s.host) stepWorld(s, [s.me, ...s.others], h);
   else if (s.goal) { const m = s.monster, k = Math.min(1, h * 12); m.x += (s.goal.x - m.x) * k; m.z += (s.goal.z - m.z) * k; }

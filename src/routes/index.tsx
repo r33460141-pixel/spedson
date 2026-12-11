@@ -7,9 +7,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Speedrun · Classic Escape & The Backrooms" },
-      { name: "description", content: "Play Speedrun's Classic maze escape or survive an eight-level Backrooms horror campaign." },
+      { name: "description", content: "Play Speedrun's Classic maze escape or survive the Backrooms and escape through the vent." },
       { property: "og:title", content: "Speedrun · Classic Escape & The Backrooms" },
-      { property: "og:description", content: "Estimate, solve and escape in Classic, or survive eight liminal Backrooms levels." },
+      { property: "og:description", content: "Estimate, solve and escape in Classic, or repair the ladder and escape the Backrooms through the vent." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

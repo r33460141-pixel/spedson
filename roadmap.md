@@ -8,3 +8,9 @@
 - [x] Verify real two-player room, chat, and remote player state.
 - [x] Record historical device-score limitations and save changes.
 - [ ] Publish live app — waits for user publishing approval.
+
+# Requested game changes
+
+- [x] Remove lockers and their interactions and collisions.
+- [x] Finish the game after escaping through the vent.
+- [ ] Verify game rules and the finish-screen flow.

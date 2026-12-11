@@ -20,7 +20,7 @@ import { MAP_LADDER, MAP_EXIT, VENT_FLOOR } from "./uploaded-map";
 import { gameSound } from "./sound";
 import { ModelBoundary } from "./ModelBoundary";
 import { FallbackMap } from "./FallbackMap";
-import { UploadedDesk, UploadedProp, deskAsset, lockerAsset, keyAsset } from "./FurnitureModels";
+import { UploadedDesk, UploadedProp, deskAsset, keyAsset } from "./FurnitureModels";
 import { AmmoModel, ammoAsset } from "./AmmoModel";
 
 function FallbackCharacter({ monster = false }: { monster?: boolean }) {
@@ -128,9 +128,6 @@ function Props({ s, mats }: { s: Session; mats: Materials }) {
         <Box at={[0, 2.45, .12]} size={[1.5, .22, .07]} material={s.index === 0 ? mats.ceiling : mats.exit} />
       </>}
     </group>)}
-    {s.lockers.map(({ x, z }, i) => <group key={`locker-${i}`} position={[x, 0, z]}>
-      <ModelBoundary assetUrl={lockerAsset.url} fallback={null}><Suspense fallback={null}><UploadedProp kind="locker" /></Suspense></ModelBoundary>
-    </group>)}
     {s.desks.map(({ x, z }, i) => <group key={`desk-${i}`} position={[x, 0, z]}>
       <ModelBoundary assetUrl={deskAsset.url} fallback={null}><Suspense fallback={null}><UploadedDesk open={s.opened.includes(`drawer-${i}`)} /></Suspense></ModelBoundary>
     </group>)}
@@ -186,7 +183,7 @@ function Scene({ live, revision, onInteraction, onEnd }: { live: Live; revision:
       glReady.current?.setAttribute("data-death-ready", "1");
     }
     const p = nearby(s), thing = nearThing(s);
-    const text = s.hide?.startsWith("locker") ? "Q · Step out of locker" : p ? p.kind === "exit" ? s.index === 0 ? "Vent exit" : "Q · Exit" : p.kind === "ladder" ? s.repaired ? "Q · Climb ladder" : "Q · Repair ladder" : `Q · ${p.kind === "rung" ? "Ladder rung" : p.kind === "ammo" ? "Ammo" : p.kind === "gun" ? "Pistol" : level.item}` : thing ? thing.kind === "locker" ? "Q · Hide in locker" : s.opened.includes(`drawer-${thing.i}`) ? "Open drawer" : "Q · Open drawer" : "";
+    const text = p ? p.kind === "exit" ? s.index === 0 ? "Vent exit" : "Q · Exit" : p.kind === "ladder" ? s.repaired ? "Q · Climb ladder" : "Q · Repair ladder" : `Q · ${p.kind === "rung" ? "Ladder rung" : p.kind === "ammo" ? "Ammo" : p.kind === "gun" ? "Pistol" : level.item}` : thing ? s.opened.includes(`drawer-${thing.i}`) ? "Open drawer" : "Q · Open drawer" : "";
     if (text !== prompt.current) { prompt.current = text; const el = document.getElementById("backrooms-prompt"); if (el) el.textContent = text; }
   });
   const clark = usesCaptainClark(s), disguised = !s.dead && !!s.monster.disguise && phaseAt(s.elapsed) >= 5;

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Expand, Play, RotateCcw, Copy, Check, MessageSquare, LogOut, Backpack } from "lucide-react";
 import { BackroomsCanvas, type Live } from "./Scene";
 import {
-  getLevel, applyClaim, applySnapshot, claim, createSession, interact, LEVELS, LEVEL_IDS,
+  getLevel, applyClaim, applySnapshot, claim, createSession, interact, LEVELS, LEVEL_IDS, completionScreen,
   makeNoise, reload, objectiveCount, phaseAt, rungCount, shoot, snapshot, stepSession,
   stunMonster, hitMonster, type GameEvent,
 } from "./rules";
@@ -113,7 +113,7 @@ export function BackroomsGame() {
   const end = () => {
     const current = live.current.session;
     if (!current.dead && !current.complete && !current.failed) return;
-    if (current.complete && !current.dead && current.index < 7) {
+    if (current.complete && !current.dead && current.index > 0 && current.index < 7) {
       if (current.host) loadLevel(current.index + 1, true);
       else { roomRef.current?.sendClaim(claim(current)); setMessage("Entering the next level…"); }
       return;
@@ -127,7 +127,9 @@ export function BackroomsGame() {
       if (scareTimer.current) clearTimeout(scareTimer.current);
       scareTimer.current = setTimeout(() => setScare(false), 2200);
     }
-    const next = current.dead ? "dead" : current.index === 7 ? "finished" : "escaped";
+    if (current.complete && !current.host) roomRef.current?.sendClaim(claim(current));
+    setInventoryOpen(false); inventoryRef.current = false; setChatOpen(false); chatOpenRef.current = false;
+    const next = completionScreen(current);
     setScreen(next); screenRef.current = next; bump((n) => n + 1);
   };
   const endRef = useRef(end); endRef.current = end;
@@ -365,7 +367,7 @@ export function BackroomsGame() {
       {screen === "playing" && <>
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl">+</div>
         <div id="backrooms-prompt" className="absolute inset-x-0 top-[57%] text-center text-xl" />
-        {s.hide && <div className="absolute inset-x-0 top-[62%] text-center text-lg text-primary">{s.hide.startsWith("locker") ? "HIDDEN · LOCKER · Q TO STEP OUT" : "CROUCHED · 75% CHANCE TO BE MISSED"}</div>}
+        {s.hide && <div className="absolute inset-x-0 top-[62%] text-center text-lg text-primary">CROUCHED · 75% CHANCE TO BE MISSED</div>}
         <p className="sr-only" aria-live="polite">{message}</p>
         <div className="backrooms-touch pointer-events-auto absolute bottom-36 left-3 right-3 flex flex-wrap gap-2">
           <Button aria-label="Move left" variant="secondary" onPointerDown={() => live.current.touchX = -1} onPointerUp={() => live.current.touchX = 0} onPointerCancel={() => live.current.touchX = 0}>←</Button>
@@ -399,7 +401,9 @@ export function BackroomsGame() {
         </>}
         {screen === "dead" && <p className="mt-3 font-mono text-xl">{networked && !isHost ? "The host can restart the level. Watch the room or leave while you wait." : "Keep moving when the lights fail. Sprint between corridors and plan your escape route."}</p>}
         {screen === "escaped" && <p className="mt-3 font-mono text-xl">{s.index === 0 ? "You repaired the ladder and slipped through the wall." : "The exit leads deeper into the Backrooms."} {networked && !isHost ? "Waiting for the host to open the next level." : `Next: Level ${LEVELS[s.index + 1]?.id}.`}</p>}
-        {screen === "finished" && <p className="mt-3 font-mono text-xl">All eight levels escaped. You made it out.</p>}
+        {screen === "finished" && <p className="mt-3 font-mono text-xl">{s.index === 0 ? "You repaired the ladder and escaped through the vent. You made it out." : "All eight levels escaped. You made it out."}</p>}
+
+        {screen === "finished" && <p className="mt-3 font-mono text-xl text-primary">Finish time · {minutes}:{seconds}</p>}
 
         {screen === "brief" && <div className="mt-5 border-y border-panel-edge py-4">
           <label className="font-mono text-lg text-muted-foreground" htmlFor="explorer-name">Display name · no account needed</label>
@@ -415,13 +419,14 @@ export function BackroomsGame() {
 
         <div className="mt-5 flex flex-wrap gap-2">
           {(screen === "brief" || screen === "paused") && <Button onClick={start} disabled={netView.status === "connecting" || (netView.status === "guest" && !netView.hostFound)}><Play /> {screen === "paused" ? "Resume" : networked ? "Enter shared level" : "Enter alone"}</Button>}
+          {screen === "finished" && (!networked || isHost) && <Button onClick={() => loadLevel(0)}><RotateCcw />Play again</Button>}
           {screen === "dead" && (!networked || isHost) && <Button onClick={() => loadLevel(s.index)}><RotateCcw />Retry level</Button>}
           {screen === "paused" && !networked && <Button variant="outline" onClick={() => { s.dead = true; release(); setScreen("dead"); }}>Give up</Button>}
           {networked && <Button variant="outline" onClick={leaveRoom}><LogOut />Leave room</Button>}
           <Button asChild variant="secondary"><Link to="/" onClick={leaveForHome}><ArrowLeft />Home</Link></Button>
           <Button aria-label="Fullscreen" title="Fullscreen" size="icon" variant="secondary" onClick={() => void toggleFullscreen()}><Expand /></Button>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-panel-edge pt-3 font-mono text-lg text-muted-foreground">{LEVEL_IDS.map((id, i) => <span key={id} className={i === s.index ? "text-primary" : ""}>{id}{i < 7 ? " →" : ""}</span>)}</div>
+        {screen !== "finished" && <div className="mt-5 flex flex-wrap gap-2 border-t border-panel-edge pt-3 font-mono text-lg text-muted-foreground">{LEVEL_IDS.map((id, i) => <span key={id} className={i === s.index ? "text-primary" : ""}>{id}{i < 7 ? " →" : ""}</span>)}</div>}
       </section>
     </div>}
   </div>;

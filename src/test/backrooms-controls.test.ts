@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isTypingTarget, isChatActivation } from "@/backrooms/input";
-import { canLeave, createSession, interact, stepSession } from "@/backrooms/rules";
+import { canLeave, completionScreen, createSession, interact, stepSession } from "@/backrooms/rules";
 import { MAP_EXIT, MAP_LADDER, VENT_FLOOR } from "@/backrooms/uploaded-map";
 import { INVENTORY_KEY, INTERACT_KEY, hotbarIndex, cycleSlot, swapSlots } from "@/backrooms/inventory";
 import { collides } from "@/game/sim";
@@ -28,7 +28,7 @@ describe("Backrooms requested controls and escape", () => {
     expect(isTypingTarget(document.createElement("textarea"))).toBe(true);
     expect(isTypingTarget(document.createElement("canvas"))).toBe(false);
   });
-  it("walks the raised vent to the next-level exit without a manual exit action", () => {
+  it("finishes the game through the raised vent without advancing to the next level", () => {
     const s = createSession();
     s.collected = ["item-0", "item-1", "item-2", "rung-0", "rung-1", "rung-2"];
     Object.assign(s.body, MAP_LADDER);
@@ -38,6 +38,8 @@ describe("Backrooms requested controls and escape", () => {
     expect(collides(s.vox, MAP_LADDER.x, VENT_FLOOR, MAP_LADDER.z + 2)).toBe(false);
     expect(collides(s.vox, MAP_LADDER.x + 1, VENT_FLOOR, MAP_LADDER.z + 2)).toBe(true);
     for (let t = 0; t < 200 && !s.complete; t++) stepSession(s, { forward: 1, strafe: 0, yaw: Math.PI, sprint: false, jump: false, crouch: false }, .05);
+    expect(s.index).toBe(0);
+    expect(completionScreen(s)).toBe("finished");
     expect(s.body.z).toBeGreaterThan(MAP_EXIT.z - .35);
     expect(s.complete).toBe(true);
   });

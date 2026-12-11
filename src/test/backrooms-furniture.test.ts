@@ -4,12 +4,18 @@ import { createSession, stepSession } from "@/backrooms/rules";
 import { collides } from "@/game/sim";
 import { INITIAL_HOTBAR } from "@/backrooms/inventory";
 describe("solid Backrooms furniture", () => {
-    it("blocks standing players at desk tops and lockers in all furnished levels", () => {
+    it("blocks standing players at desk tops in all furnished levels", () => {
         for (const index of [0, 1, 2, 3, 4, 5, 6]) {
-            const s = createSession(index), d = requireValue(s.desks[0]), l = requireValue(s.lockers[0]);
+            const s = createSession(index), d = requireValue(s.desks[0]);
             expect(collides(s.vox, d.x, 0, d.z)).toBe(true);
-            expect(collides(s.vox, l.x, 0, l.z)).toBe(true);
             expect(collides(s.vox, d.x, 1.175, d.z)).toBe(false);
+        }
+    });
+    it("leaves former lobby locker positions unobstructed", () => {
+        const s = createSession();
+        for (const [x, z] of [[23, 170], [43, 160], [33, 100]]) {
+            if (x === undefined || z === undefined) throw new Error("Missing position");
+            expect(collides(s.vox, x, 0, z)).toBe(false);
         }
     });
     it("stops actual walking at a desk without blocking the approach", () => {
