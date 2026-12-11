@@ -17,8 +17,8 @@
     "capability": "records",
     "source": "Device-only leaderboard and preferences; no database records",
     "outcome": "preserve",
-    "status": "implemented",
-    "next_action": "Original device-only score and preference storage retained; existing scores are not in archive and do not transfer automatically between site addresses"
+    "status": "verified",
+    "next_action": "Device-local leaderboard and preferences retained; historical scores were not bundled and cannot automatically transfer from another site address"
   },
   {
     "capability": "auth identities",
@@ -31,8 +31,8 @@
     "capability": "authorization",
     "source": "Public room-code ephemeral multiplayer",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Connect realtime rooms to new Lovable Cloud"
+    "status": "verified",
+    "next_action": "Two independent players hosted/joined a real Cloud room; chat delivered and remote player read back through game state; no runtime errors"
   },
   {
     "capability": "uploaded file bytes",
@@ -45,8 +45,8 @@
     "capability": "external providers",
     "source": "Realtime multiplayer",
     "outcome": "migrate",
-    "status": "implemented",
-    "next_action": "Realtime connected to Lovable Cloud; two-player browser verification underway"
+    "status": "verified",
+    "next_action": "Two independent players hosted/joined a real Cloud room; chat delivered and remote player read back through game state; no runtime errors"
   },
   {
     "capability": "public endpoints",
@@ -88,13 +88,13 @@
     "source": "Not yet published; prior device-local data is origin-scoped",
     "outcome": "pending",
     "status": "pending",
-    "next_action": "Publish after verification; historical device scores cannot automatically carry over"
+    "next_action": "User publishes the app; historical device scores remain on the original site address unless separately exported"
   },
   {
     "capability": "verification",
     "source": "Original automated game tests and browser flows",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Run tests, Classic gameplay, Backrooms gameplay and two-player room"
+    "status": "verified",
+    "next_action": "130 original tests passed; build OK; Classic and Backrooms rendered; phone movement and inventory checked; live multiplayer host/join/chat verified"
   }
 ]

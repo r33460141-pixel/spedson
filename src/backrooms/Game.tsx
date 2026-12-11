@@ -367,7 +367,7 @@ export function BackroomsGame() {
         <div id="backrooms-prompt" className="absolute inset-x-0 top-[57%] text-center text-xl" />
         {s.hide && <div className="absolute inset-x-0 top-[62%] text-center text-lg text-primary">{s.hide.startsWith("locker") ? "HIDDEN · LOCKER · Q TO STEP OUT" : "CROUCHED · 75% CHANCE TO BE MISSED"}</div>}
         <p className="sr-only" aria-live="polite">{message}</p>
-        <div className="backrooms-touch pointer-events-auto absolute bottom-24 left-3 flex flex-wrap gap-2">
+        <div className="backrooms-touch pointer-events-auto absolute bottom-36 left-3 right-3 flex flex-wrap gap-2">
           <Button aria-label="Move left" variant="secondary" onPointerDown={() => live.current.touchX = -1} onPointerUp={() => live.current.touchX = 0} onPointerCancel={() => live.current.touchX = 0}>←</Button>
           <Button aria-label="Move forward" variant="secondary" onPointerDown={() => live.current.touchY = 1} onPointerUp={() => live.current.touchY = 0} onPointerCancel={() => live.current.touchY = 0}>↑</Button>
           <Button aria-label="Move right" variant="secondary" onPointerDown={() => live.current.touchX = 1} onPointerUp={() => live.current.touchX = 0} onPointerCancel={() => live.current.touchX = 0}>→</Button>
@@ -378,7 +378,7 @@ export function BackroomsGame() {
 
     {networked && <Button variant="ghost" size="sm" title="Copy room code" aria-label="Copy room code" onClick={() => void copyCode()} className="absolute bottom-20 right-3 z-30 font-mono">{copied ? <Check /> : <Copy />}{copied ? "Copied" : netView.code}</Button>}
     {screen === "playing" && !inventoryOpen && <div className="absolute bottom-24 left-3 z-30 w-80 max-w-[calc(100%-1.5rem)] font-mono">
-      {!chatOpen && <div className="pointer-events-none mb-2 space-y-1 text-lg" aria-live="polite">{chat.slice(-4).map((item) => <p key={item.id} className="px-2 py-1"><span className="text-primary">{item.name}:</span> {item.text}</p>)}</div>}
+      {!chatOpen && <div className="backrooms-chat-history pointer-events-none mb-2 space-y-1 text-lg" aria-live="polite">{chat.slice(-4).map((item) => <p key={item.id} className="px-2 py-1"><span className="text-primary">{item.name}:</span> {item.text}</p>)}</div>}
       {chatOpen ? <form onSubmit={(event) => { event.preventDefault(); sendChat(); }} className="pointer-events-auto bg-panel p-2">
         <div className="mb-2 max-h-36 space-y-1 overflow-y-auto text-lg">{chat.slice(-8).map((item) => <p key={item.id}><span className="text-primary">{item.name}:</span> {item.text}</p>)}</div>
         <div className="flex gap-2"><input autoFocus aria-label="Chat message" className={`${inputClass} flex-1`} value={chatInput} maxLength={160} onChange={(event) => setChatInput(event.target.value)} placeholder={networked ? "Message the room…" : "Message…"} /><Button type="submit">Send</Button></div>

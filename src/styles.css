@@ -232,7 +232,10 @@ canvas { image-rendering: pixelated; }
 @media (prefers-reduced-motion: reduce) { .classic-hand { transform: none; } }
 .backrooms canvas { image-rendering: auto; }
 .backrooms-touch { display: none; touch-action: none; }
-@media (pointer: coarse) { .backrooms-touch { display: flex; } }
+@media (pointer: coarse) {
+  .backrooms-touch { display: flex; }
+  .backrooms-chat-history { position: fixed; top: 110px; left: 12px; right: 12px; max-height: 150px; overflow: hidden; }
+}
 
 .backrooms { font-family: var(--font-backrooms); }
 .backrooms .font-mono { font-family: var(--font-backrooms); letter-spacing: 0; }

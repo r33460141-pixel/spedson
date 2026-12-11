@@ -199,9 +199,9 @@ function HomeScreen() {
               <Button variant="ghost" aria-pressed={mode === "backrooms"} onClick={() => {setMode("backrooms");setTab("play");}} className={`h-7 px-2 font-pixel text-[10px] ${mode === "backrooms" ? "bg-panel text-primary" : "text-muted-foreground"}`}>Backrooms</Button>
             </div>}
           </div>
-          <div className="mt-1.5 flex gap-5">
+          <div className="mt-1.5 flex gap-1 sm:gap-5">
             {(["play", "tutorial", "leaderboard"] as const).map((t) => (
-              <Button variant="ghost" key={t} type="button" onClick={() => setTab(t)} className={`border-b-2 pb-2 font-pixel text-sm transition-colors ${tab === t ? "border-play-btn text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+              <Button variant="ghost" key={t} type="button" onClick={() => setTab(t)} className={`min-w-0 px-2 border-b-2 pb-2 font-pixel text-xs sm:text-sm transition-colors ${tab === t ? "border-play-btn text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
                 {t === "play" ? "Play" : t === "tutorial" ? "How to Play" : "Leaderboard"}
               </Button>
             ))}
