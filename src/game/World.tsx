@@ -11,6 +11,7 @@ import { WALL_H, SIZE, type ChestDef, type SignDef } from "./maze";
 import type { Room } from "./rooms";
 import { canExit, portalLit, PORTAL_FRAMES } from "./rules";
 import { stepHandMotion, type HandMotion } from "./hand-motion";
+import { RenderBudget } from "./RenderBudget";
 
 // Absolute player position; surrounding maze copies are drawn when close.
 const view = { x: 0, z: 0 };
@@ -344,6 +345,7 @@ export function GameCanvas() {
   }, []);
   return (
     <Canvas camera={{ fov: 75, near: 0.05, far: 32 }} gl={{ antialias: false, powerPreference: "high-performance" }} dpr={1} className="absolute inset-0">
+      <RenderBudget />
       <color attach="background" args={["#100e0c"]} />
       <fog attach="fog" args={["#100e0c", 8, 30]} />
       <ambientLight intensity={1.3} color="#ffe3c2" />

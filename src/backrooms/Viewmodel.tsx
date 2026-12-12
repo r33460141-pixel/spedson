@@ -31,6 +31,7 @@ function transition(actions: Map<string, THREE.AnimationAction>, previous: strin
 }
 
 function Pistol({ live }: { live: Live }) {
+  const target = useMemo(() => new THREE.Vector3(), []);
   const gltf = useGLTF(pistolAsset.url);
   const model = useMemo(() => {
     const clone = SkeletonUtils.clone(gltf.scene);
@@ -82,7 +83,8 @@ function Pistol({ live }: { live: Live }) {
     gl.domElement.parentElement?.setAttribute("data-viewmodel-animation", clip);
     const blend = 1 - Math.exp(-dt * 16);
     const narrow = (camera as THREE.PerspectiveCamera).aspect < .8;
-    model.wrapper.position.lerp(new THREE.Vector3(live.aiming ? .025 : narrow ? .055 : .14, live.aiming ? -.1 : -.19, live.aiming ? narrow ? -.5 : -.4 : narrow ? -.64 : -.48), blend);
+    target.set(live.aiming ? .025 : narrow ? .055 : .14, live.aiming ? -.1 : -.19, live.aiming ? narrow ? -.5 : -.4 : narrow ? -.64 : -.48);
+    model.wrapper.position.lerp(target, blend);
     model.mixer.update(dt);
   });
   useEffect(() => {
@@ -143,13 +145,22 @@ function Fists({ live }: { live: Live }) {
 
 // Draw hands with real depth relationships, but after the world so walls cannot cut them off.
 function ViewmodelPass() {
+  const initialized = useRef<THREE.Scene | null>(null);
   useFrame(({ gl, scene, camera }) => {
     const mask = camera.layers.mask, background = scene.background, fog = scene.fog, autoClear = gl.autoClear;
-    scene.traverse(o => { const light = o as THREE.Light & { isAmbientLight?: boolean; isHemisphereLight?: boolean; isDirectionalLight?: boolean }; if (light.isAmbientLight || light.isHemisphereLight || light.isDirectionalLight) o.layers.enable(1); });
+    if (initialized.current !== scene) {
+      scene.traverse(o => { const light = o as THREE.Light & { isAmbientLight?: boolean; isHemisphereLight?: boolean; isDirectionalLight?: boolean }; if (light.isAmbientLight || light.isHemisphereLight || light.isDirectionalLight) o.layers.enable(1); });
+      initialized.current = scene;
+    }
+    // Priority 1 replaces Fiber's automatic render; these are exactly two passes.
+    // Count both passes so the hardware probe doesn't report only the hands.
+    const autoReset = gl.info.autoReset;
+    gl.info.autoReset = false; gl.info.reset();
     camera.layers.set(0); gl.autoClear = true; gl.render(scene, camera);
     gl.autoClear = false; gl.clearDepth(); scene.background = null; scene.fog = null;
     camera.layers.set(1); gl.render(scene, camera);
     camera.layers.mask = mask; scene.background = background; scene.fog = fog; gl.autoClear = autoClear;
+    gl.info.autoReset = autoReset;
   }, 1);
   return null;
 }

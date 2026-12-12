@@ -13,4 +13,9 @@
 
 - [x] Remove lockers and their interactions and collisions.
 - [x] Finish the game after escaping through the vent.
-- [ ] Verify game rules and the finish-screen flow.
+- [x] Verify game rules and the finish-screen flow.
+
+# Chromebook performance
+- [x] Reduce pixel cost, repeated rendering work, and active lights.
+- [x] Stabilize camera presentation and avoid unnecessary game-screen updates.
+- [x] Run regression tests and verify both game modes in the preview.

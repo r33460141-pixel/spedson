@@ -22,6 +22,9 @@ import { ModelBoundary } from "./ModelBoundary";
 import { FallbackMap } from "./FallbackMap";
 import { UploadedDesk, UploadedProp, deskAsset, keyAsset } from "./FurnitureModels";
 import { AmmoModel, ammoAsset } from "./AmmoModel";
+import { RenderBudget } from "@/game/RenderBudget";
+import { NearbyLights } from "./NearbyLights";
+import { lightsLit } from "@/game/render-performance";
 
 function FallbackCharacter({ monster = false }: { monster?: boolean }) {
   return <mesh position={[0, monster ? 1.2 : .98, 0]}>
@@ -86,10 +89,11 @@ function Box({ at, size, material }: { at: [number, number, number]; size: [numb
 
 function RemotePlayer({ player }: { player: Player }) {
   const group = useRef<THREE.Group>(null);
+  const target = useMemo(() => new THREE.Vector3(), []);
   useFrame((_, delta) => {
     if (!group.current) return;
     const blend = 1 - Math.exp(-delta * 14);
-    group.current.position.lerp(new THREE.Vector3(player.x, player.y, player.z), blend);
+    group.current.position.lerp(target.set(player.x, player.y, player.z), blend);
     group.current.rotation.y = player.yaw; group.current.visible = player.alive;
   });
   return <group ref={group} position={[player.x, player.y, player.z]} visible={player.alive}><ModelBoundary assetUrl={playerAsset.url} fallback={<FallbackCharacter />}><Suspense fallback={<FallbackCharacter />}><HazmatAvatar player={player} /></Suspense></ModelBoundary></group>;
@@ -149,6 +153,8 @@ function Scene({ live, revision, onInteraction, onEnd }: { live: Live; revision:
   const ambient = useRef<THREE.AmbientLight>(null), ready = useRef(false), ended = useRef(false), prompt = useRef("");
   const glReady = useRef<HTMLElement | null>(null);
   const soundState = useRef({ grounded: true, nextStep: 0 });
+  const eyeHeight = useRef(live.controls.crouch ? .85 : 1.55);
+  const deathPrepared = useRef(false);
   useFrame(({ gl, scene }) => {
     glReady.current = gl.domElement.parentElement;
     if (import.meta.env.DEV) { const view = window as unknown as { __backroomsView?: { scene: THREE.Scene; gl: THREE.WebGLRenderer } }; if (view.__backroomsView?.scene !== scene) view.__backroomsView = { scene, gl: gl as THREE.WebGLRenderer }; }
@@ -166,10 +172,12 @@ function Scene({ live, revision, onInteraction, onEnd }: { live: Live; revision:
       if ((s.dead || s.complete) && !ended.current) { ended.current = true; onEnd(); }
     }
     const bob = live.controls.forward || live.controls.strafe ? Math.sin(s.elapsed * (live.controls.sprint ? 14 : 9)) * .04 : 0;
-    camera.rotation.order = "YXZ"; camera.position.set(s.body.x, s.body.y + (live.controls.crouch ? .85 : 1.55) + bob, s.body.z);
+    eyeHeight.current += ((live.controls.crouch ? .85 : 1.55) - eyeHeight.current) * (1 - Math.exp(-12 * Math.min(delta, .05)));
+    // Keep gait motion in the hands, not the player's entire view.
+    camera.rotation.order = "YXZ"; camera.position.set(s.body.x, s.body.y + eyeHeight.current, s.body.z);
     camera.rotation.set(live.pitch, live.controls.yaw, 0, "YXZ");
     if (hand.current) { hand.current.position.copy(camera.position); hand.current.quaternion.copy(camera.quaternion); hand.current.rotateZ(bob * .6); }
-    const phase = phaseAt(s.elapsed), light = lightState(s.elapsed), lit = light === "on" || (light === "flicker" && Math.floor(s.elapsed * 14) % 2 === 0);
+    const lit = lightsLit(lightState(s.elapsed), s.elapsed);
     if (entity.current) { entity.current.visible = s.monster.active; entity.current.position.set(s.monster.x, 0, s.monster.z); entity.current.rotation.y = usesCaptainClark(s) ? s.monster.yaw : Math.PI + Math.atan2(s.body.x - s.monster.x, s.body.z - s.monster.z); }
     if (lamps.current) lamps.current.visible = lit;
     if (ambient.current) ambient.current.intensity = lit ? .55 : .1;
@@ -179,7 +187,10 @@ function Scene({ live, revision, onInteraction, onEnd }: { live: Live; revision:
       entity.current.position.copy(camera.position).addScaledVector(forward, 1.5); entity.current.position.y -= 1.65;
       entity.current.rotation.y = (usesCaptainClark(s) ? 0 : Math.PI) + Math.atan2(camera.position.x - entity.current.position.x, camera.position.z - entity.current.position.z);
       if (hand.current) hand.current.visible = false;
-      entity.current.traverse(o => { if (o instanceof THREE.Mesh) { o.frustumCulled = false; o.renderOrder = 101; const materials = Array.isArray(o.material) ? o.material : [o.material]; for (const m of materials) { m.depthTest = false; m.depthWrite = false; if (m.name === "material_0") o.renderOrder = 102; } } });
+      if (!deathPrepared.current) {
+        entity.current.traverse(o => { if (o instanceof THREE.Mesh) { o.frustumCulled = false; o.renderOrder = 101; const materials = Array.isArray(o.material) ? o.material : [o.material]; for (const m of materials) { m.depthTest = false; m.depthWrite = false; if (m.name === "material_0") o.renderOrder = 102; } } });
+        deathPrepared.current = true;
+      }
       glReady.current?.setAttribute("data-death-ready", "1");
     }
     const p = nearby(s), thing = nearThing(s);
@@ -199,9 +210,9 @@ function Scene({ live, revision, onInteraction, onEnd }: { live: Live; revision:
     <group ref={lamps}>
       {[5, 16, 27, 34].flatMap((z) => [7, 27].map((x) => <group key={`${x},${z}`} position={[x, 4.85, z]}>
         <Box at={[0, 0, 0]} size={[2.4, .08, .55]} material={mats.metal} /><Box at={[0, -.055, 0]} size={[2.1, .035, .35]} material={mats.light} />
-        <pointLight position={[0, -.5, 0]} color={colorToken(level.theme === "run" ? "alarm" : "light")} intensity={18} distance={14} decay={2} />
       </group>))}
     </group>
+    <NearbyLights session={s} alarm={level.theme === "run"} />
     <group ref={entity} visible={false}>
       <ModelBoundary assetUrl={disguised ? playerAsset.url : clark ? clarkRunningAsset.url : entityModel.url} fallback={<FallbackCharacter monster />}>
       {disguised ? <Suspense fallback={null}><HazmatAvatar player={mimicPlayer} /></Suspense> : clark ? <Suspense fallback={null}><AnimatedCharacter monster={s.monster} /></Suspense> : <Suspense fallback={null}><MonsterModel url={entityModel.url} /></Suspense>}
@@ -214,5 +225,5 @@ function Scene({ live, revision, onInteraction, onEnd }: { live: Live; revision:
   </>;
 }
 export function BackroomsCanvas(props: { live: Live; revision: number; onInteraction: () => void; onEnd: () => void }) {
-  return <Canvas dpr={[1, 1.5]} camera={{ fov: 75, near: .05, far: 100 }} gl={{ antialias: true }}><Scene key={props.live.session.index + ":" + props.live.session.seed} {...props} /></Canvas>;
+  return <Canvas dpr={1} camera={{ fov: 75, near: .05, far: 100 }} gl={{ antialias: false, powerPreference: "high-performance" }}><RenderBudget /><Scene key={props.live.session.index + ":" + props.live.session.seed} {...props} /></Canvas>;
 }

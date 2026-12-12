@@ -1,13 +1,18 @@
 import * as THREE from "three";
 
 // All scene colors come from the global semantic palette, just like the HUD.
+const colors = new Map<string, THREE.Color>();
 export function colorToken(name: string) {
+  const cached = colors.get(name);
+  if (cached) return cached.clone();
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1;
   const ctx = canvas.getContext("2d");
   if (!ctx) return new THREE.Color();
   ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(`--br-${name}`).trim();
   ctx.fillRect(0, 0, 1, 1); const data = ctx.getImageData(0, 0, 1, 1).data;
-  return new THREE.Color().setRGB((data[0] ?? 0) / 255, (data[1] ?? 0) / 255, (data[2] ?? 0) / 255, THREE.SRGBColorSpace);
+  const color = new THREE.Color().setRGB((data[0] ?? 0) / 255, (data[1] ?? 0) / 255, (data[2] ?? 0) / 255, THREE.SRGBColorSpace);
+  colors.set(name, color);
+  return color.clone();
 }
 export function surfaceTexture(name: string, pattern: "stripe" | "tile" | "noise") {
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 128;

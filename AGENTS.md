@@ -36,3 +36,5 @@ use the editor.
 - Transfer imported binary media through Lovable Assets and never reuse another project’s scoped pointer.
 
 - Resolve Backrooms completion screens through the shared rules helper so vent escapes finish without automatic level advancement in solo and room play.
+- Keep rendering adaptation in shared presentation-only modules, with fixed Backrooms light slots and a two-pass viewmodel; this reduces integrated-GPU work without changing simulation or multiplayer timing.
+- Dev-only `window.__renderPerformance` exposes measured frame intervals, resolution, calls and triangles for hardware checks; sandbox frame rate is not a Chromebook benchmark.

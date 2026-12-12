@@ -277,6 +277,7 @@ export function BackroomsGame() {
     const ku = (event: KeyboardEvent) => { if (chatActivation.current === event.code) chatActivation.current = null; keys.current.delete(event.code); if (isTypingTarget(event.target)) keys.current.clear(); syncControls(); };
     const mm = (event: MouseEvent) => {
       if (document.pointerLockElement && !live.current.paused) {
+        if (Math.abs(event.movementX) > 300 || Math.abs(event.movementY) > 300) return;
         live.current.controls.yaw -= event.movementX * .002;
         live.current.pitch = Math.max(-1.4, Math.min(1.4, live.current.pitch - event.movementY * .002));
       }
@@ -308,7 +309,8 @@ export function BackroomsGame() {
     const timer = setInterval(() => {
       const current = live.current.session;
       syncControls();
-      setSnapshotState({ elapsed: current.elapsed, phase: phaseAt(current.elapsed) });
+      setSnapshotState(previous => Math.floor(previous.elapsed) === Math.floor(current.elapsed) && previous.phase === phaseAt(current.elapsed)
+        ? previous : { elapsed: current.elapsed, phase: phaseAt(current.elapsed) });
       if (current.events.length) for (const event of current.events.splice(0)) handleEvent(event, current.host && isNetworked());
       const room = roomRef.current;
       if (room && isNetworked() && netViewRef.current.status !== "connecting") {

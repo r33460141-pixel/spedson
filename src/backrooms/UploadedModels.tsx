@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -7,6 +7,7 @@ import { AnimatedCharacter } from "./AnimatedCharacter";
 import { MAP_TRANSFORM } from "./map-data";
 import { lightState, type Player, type Session } from "./rules";
 import { MAP_LADDER, MAP_EXIT, VENT_FLOOR } from "./uploaded-map";
+import { lightsLit } from "@/game/render-performance";
 
 export function ImportedMap({ session }: { session: Session }) {
   const { scene } = useGLTF(mapAsset.url);
@@ -33,11 +34,14 @@ export function ImportedMap({ session }: { session: Session }) {
     } });
     return { scene: c, materials };
   }, [scene]);
+  const lastLit = useRef<boolean | null>(null);
   useFrame(({ gl }) => {
     gl.domElement.parentElement?.setAttribute("data-scene-ready", "1");
     gl.domElement.parentElement?.setAttribute("data-map-upload-ready", "1");
     gl.domElement.parentElement?.removeAttribute("data-map-fallback");
-    const state = lightState(session.elapsed), lit = state === "on" || (state === "flicker" && Math.floor(session.elapsed * 14) % 2 === 0);
+    const lit = lightsLit(lightState(session.elapsed), session.elapsed);
+    if (lastLit.current === lit) return;
+    lastLit.current = lit;
     for (const { material, color } of clone.materials) material.color.copy(color).multiplyScalar(lit ? 1 : .08);
   });
   return <group name="uploaded-backrooms-map" position={MAP_TRANSFORM.position} scale={MAP_TRANSFORM.scale}><primitive object={clone.scene} /></group>;
